@@ -16,6 +16,8 @@ export interface IJwtPayload {
   role: UserRole;
 }
 
+export interface ISignUpResponse extends Omit<IUser, "password"> {}
+
 export interface ISignInResponse {
   token: string;
   user: {

@@ -1,12 +1,17 @@
 import { env } from "../../config/env.js";
 import AppError from "../../utils/app-error.js";
-import type { IJwtPayload, ISignInResponse } from "./auth.interface.js";
+import type {
+  IJwtPayload,
+  ISignInResponse,
+  ISignUpResponse,
+  IUser,
+} from "./auth.interface.js";
 import { authRepository } from "./auth.repository.js";
 import type { SignInBody, SignUpBody } from "./auth.validation.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
-const signUpUser = async (payload: SignUpBody) => {
+const signUpUser = async (payload: SignUpBody): Promise<ISignUpResponse> => {
   const existingUser = await authRepository.getUserByEmail(payload.email);
   if (existingUser) {
     throw new AppError("Email is already registered", 409);
