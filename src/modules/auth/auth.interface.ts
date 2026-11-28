@@ -10,3 +10,18 @@ export interface IUser {
   created_at: Date;
   updated_at: Date;
 }
+
+export interface IJwtPayload {
+  id: number;
+  role: UserRole;
+}
+
+export interface ISignInResponse {
+  token: string;
+  user: {
+    id: number;
+    name: string;
+    email: string;
+    role: UserRole;
+  };
+}

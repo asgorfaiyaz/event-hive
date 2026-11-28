@@ -10,5 +10,10 @@ router.post(
   validateRequest(authValidation.signUpSchema),
   authController.signUpUser,
 );
+router.post(
+  "/login",
+  validateRequest(authValidation.signInSchema),
+  authController.signInUser,
+);
 
 export default router;

@@ -1,5 +1,5 @@
 import type { RequestHandler } from "express";
-import type { SignUpBody } from "./auth.validation.js";
+import type { SignInBody, SignUpBody } from "./auth.validation.js";
 import { authService } from "./auth.service.js";
 import sendResponse from "../../utils/send-response.js";
 
@@ -14,6 +14,18 @@ const signUpUser: RequestHandler<{}, {}, SignUpBody> = async (req, res) => {
   });
 };
 
+const signInUser: RequestHandler<{}, {}, SignInBody> = async (req, res) => {
+  const result = await authService.signInUser(req.body);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Login successful",
+    data: result,
+  });
+};
+
 export const authController = {
   signUpUser,
+  signInUser,
 };

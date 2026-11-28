@@ -10,8 +10,17 @@ const signUpSchema = {
   }),
 };
 
+const signInSchema = {
+  body: z.object({
+    email: z.email(),
+    password: z.string().min(8),
+  }),
+};
+
 export type SignUpBody = z.infer<typeof signUpSchema.body>;
+export type SignInBody = z.infer<typeof signInSchema.body>;
 
 export const authValidation = {
   signUpSchema,
+  signInSchema,
 };
