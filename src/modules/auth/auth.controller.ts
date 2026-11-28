@@ -1,5 +1,5 @@
 import type { RequestHandler } from "express";
-import type { SignInBody, SignUpBody } from "./auth.validation.js";
+import type { SignInBody, SignUpBody } from "./auth.interface.js";
 import { authService } from "./auth.service.js";
 import sendResponse from "../../utils/send-response.js";
 

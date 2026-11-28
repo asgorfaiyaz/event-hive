@@ -1,6 +1,6 @@
 import pool from "../../config/database.js";
 import type { IUser } from "./auth.interface.js";
-import type { SignUpBody } from "./auth.validation.js";
+import type { SignUpBody } from "./auth.interface.js";
 
 const getUserByEmail = async (email: string) => {
   const result = await pool.query<IUser>(

@@ -1,13 +1,13 @@
 import { env } from "../../config/env.js";
 import AppError from "../../utils/app-error.js";
 import type {
-  IJwtPayload,
   ISignInResponse,
   ISignUpResponse,
-  IUser,
+  SignInBody,
+  SignUpBody,
+  TJwtPayload,
 } from "./auth.interface.js";
 import { authRepository } from "./auth.repository.js";
-import type { SignInBody, SignUpBody } from "./auth.validation.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
@@ -40,7 +40,7 @@ const signInUser = async (payload: SignInBody): Promise<ISignInResponse> => {
 
   // I'm gonna make it reusable later
   const accessToken = jwt.sign(
-    { id: user.id, role: user.role } satisfies IJwtPayload,
+    { id: user.id, role: user.role } satisfies TJwtPayload,
     env.jwt_secret,
     {
       expiresIn: env.jwt_expires_in!,

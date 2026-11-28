@@ -17,10 +17,13 @@ const signInSchema = {
   }),
 };
 
-export type SignUpBody = z.infer<typeof signUpSchema.body>;
-export type SignInBody = z.infer<typeof signInSchema.body>;
+const jwtPayloadSchema = z.object({
+  id: z.number(),
+  role: z.enum(USER_ROLES),
+});
 
 export const authValidation = {
   signUpSchema,
   signInSchema,
+  jwtPayloadSchema,
 };
