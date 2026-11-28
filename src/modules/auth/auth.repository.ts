@@ -11,6 +11,14 @@ const getUserByEmail = async (email: string) => {
   return result.rows[0];
 };
 
+const getUserById = async (id: number) => {
+  const result = await pool.query<IUser>("SELECT * FROM users WHERE id = $1", [
+    id,
+  ]);
+
+  return result.rows[0];
+};
+
 const createUser = async (payload: SignUpBody) => {
   const result = await pool.query<IUser>(
     `INSERT INTO users (name, email, password, role)
@@ -24,5 +32,6 @@ const createUser = async (payload: SignUpBody) => {
 
 export const authRepository = {
   getUserByEmail,
+  getUserById,
   createUser,
 };
