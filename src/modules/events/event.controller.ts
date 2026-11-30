@@ -1,5 +1,9 @@
 import type { RequestHandler } from "express";
-import type { CreateEventBody, GetEventsBody } from "./event.interface.js";
+import type {
+  CreateEventBody,
+  GetEventByIdParams,
+  GetEventsBody,
+} from "./event.interface.js";
 import sendResponse from "../../utils/send-response.js";
 import { eventService } from "./event.service.js";
 
@@ -29,7 +33,18 @@ const getEvents: RequestHandler<{}, {}, {}, GetEventsBody> = async (
   });
 };
 
+const getEventById: RequestHandler<GetEventByIdParams> = async (req, res) => {
+  const event = await eventService.getEventById(Number(req.params.id));
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Event retrieved successfully",
+    data: event,
+  });
+};
+
 export const eventController = {
   createEvent,
   getEvents,
+  getEventById,
 };

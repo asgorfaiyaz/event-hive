@@ -21,6 +21,13 @@ export const getEventsSchema = {
   }),
 };
 
+export const getEventByIdSchema = {
+  params: z.object({
+    id: z.string().regex(/^[1-9]\d*$/, "Invalid Id"),
+  }),
+};
+
 export const eventValidation = {
   createEventSchema,
+  getEventByIdSchema,
 };

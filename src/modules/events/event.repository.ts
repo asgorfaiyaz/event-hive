@@ -3,6 +3,7 @@ import type {
   CreateEventBody,
   GetEventsBody,
   IEvent,
+  IEventWithOrganizer,
 } from "./event.interface.js";
 
 const createEvent = async (payload: CreateEventBody, organizer_id: number) => {
@@ -58,7 +59,25 @@ const getEvents = async (payload: GetEventsBody) => {
   return result.rows;
 };
 
+const getEventById = async (id: number) => {
+  const query = `
+    SELECT
+      events.*,
+      users.name AS organizer_name,
+      users.email AS organizer_email
+    FROM events
+    LEFT JOIN users
+      ON events.organizer_id = users.id
+    WHERE events.id = $1
+  `;
+
+  const result = await pool.query<IEventWithOrganizer>(query, [id]);
+
+  return result.rows[0] ?? null;
+};
+
 export const eventRepository = {
   createEvent,
   getEvents,
+  getEventById,
 };

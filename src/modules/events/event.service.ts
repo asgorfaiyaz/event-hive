@@ -23,7 +23,14 @@ const getEvents = async (payload: GetEventsBody): Promise<IEvent[]> => {
   return events;
 };
 
+const getEventById = async (id: number): Promise<IEvent> => {
+  const event = await eventRepository.getEventById(id);
+  if (!event) throw new AppError("Event not found", 404);
+  return event;
+};
+
 export const eventService = {
   createEvent,
   getEvents,
+  getEventById,
 };
