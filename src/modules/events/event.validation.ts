@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const createEventSchema = {
+const createEventSchema = {
   body: z.object({
     title: z.string().min(1, "Title is required"),
     description: z.string().min(1, "Description is required"),
@@ -15,13 +15,13 @@ export const createEventSchema = {
   }),
 };
 
-export const getEventsSchema = {
+const getEventsSchema = {
   query: z.object({
     search: z.string().optional(),
   }),
 };
 
-export const getEventByIdSchema = {
+const getEventByIdSchema = {
   params: z.object({
     id: z.string().regex(/^[1-9]\d*$/, "Invalid Id"),
   }),
@@ -29,5 +29,6 @@ export const getEventByIdSchema = {
 
 export const eventValidation = {
   createEventSchema,
+  getEventsSchema,
   getEventByIdSchema,
 };
