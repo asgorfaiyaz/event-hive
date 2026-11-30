@@ -1,5 +1,9 @@
 import AppError from "../../utils/app-error.js";
-import type { CreateEventBody, IEvent } from "./event.interface.js";
+import type {
+  CreateEventBody,
+  GetEventsBody,
+  IEvent,
+} from "./event.interface.js";
 import { eventRepository } from "./event.repository.js";
 
 const createEvent = async (
@@ -13,6 +17,13 @@ const createEvent = async (
   if (!newEvent) throw new AppError("Event creation failed", 500);
   return newEvent;
 };
+
+const getEvents = async (payload: GetEventsBody): Promise<IEvent[]> => {
+  const events = await eventRepository.getEvents(payload);
+  return events;
+};
+
 export const eventService = {
   createEvent,
+  getEvents,
 };

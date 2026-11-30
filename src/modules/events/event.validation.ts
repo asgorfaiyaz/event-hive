@@ -15,6 +15,12 @@ export const createEventSchema = {
   }),
 };
 
+export const getEventsSchema = {
+  query: z.object({
+    search: z.string().optional(),
+  }),
+};
+
 export const eventValidation = {
   createEventSchema,
 };

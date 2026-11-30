@@ -1,5 +1,9 @@
 import pool from "../../config/database.js";
-import type { CreateEventBody, IEvent } from "./event.interface.js";
+import type {
+  CreateEventBody,
+  GetEventsBody,
+  IEvent,
+} from "./event.interface.js";
 
 const createEvent = async (payload: CreateEventBody, organizer_id: number) => {
   const result = await pool.query<IEvent>(
@@ -31,6 +35,30 @@ const createEvent = async (payload: CreateEventBody, organizer_id: number) => {
   return result.rows[0] ?? null;
 };
 
+const getEvents = async (payload: GetEventsBody) => {
+  const search = payload.search?.trim();
+  if (search) {
+    const result = await pool.query<IEvent>(
+      `
+      SELECT * FROM events
+      WHERE title ILIKE $1 OR description ILIKE $1
+      `,
+      [`%${search}%`],
+    );
+
+    return result.rows;
+  }
+
+  const result = await pool.query<IEvent>(
+    `
+    SELECT * FROM events
+    ORDER BY created_at DESC
+    `,
+  );
+  return result.rows;
+};
+
 export const eventRepository = {
   createEvent,
+  getEvents,
 };

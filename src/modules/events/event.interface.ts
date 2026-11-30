@@ -1,5 +1,5 @@
 import type z from "zod";
-import type { createEventSchema } from "./event.validation.js";
+import type { createEventSchema, getEventsSchema } from "./event.validation.js";
 
 export interface IEvent {
   id: number;
@@ -17,3 +17,4 @@ export interface IEvent {
 }
 
 export type CreateEventBody = z.infer<typeof createEventSchema.body>;
+export type GetEventsBody = z.infer<typeof getEventsSchema.query>;
