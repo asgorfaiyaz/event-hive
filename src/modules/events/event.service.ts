@@ -3,6 +3,7 @@ import type {
   CreateEventBody,
   GetEventsBody,
   IEvent,
+  IEventWithOrganizer,
 } from "./event.interface.js";
 import { eventRepository } from "./event.repository.js";
 
@@ -23,10 +24,19 @@ const getEvents = async (payload: GetEventsBody): Promise<IEvent[]> => {
   return events;
 };
 
-const getEventById = async (id: number): Promise<IEvent> => {
+const getEventById = async (id: number): Promise<IEventWithOrganizer> => {
   const event = await eventRepository.getEventById(id);
   if (!event) throw new AppError("Event not found", 404);
-  return event;
+
+  const { organizer_name, organizer_email, ...eventData } = event;
+  return {
+    ...eventData,
+    organizer: {
+      id: eventData.organizer_id,
+      name: organizer_name,
+      email: organizer_email,
+    },
+  };
 };
 
 export const eventService = {

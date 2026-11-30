@@ -23,6 +23,11 @@ export interface IEventWithOrganizer extends IEvent {
   };
 }
 
+export interface IEventWithOrganizerRow extends IEvent {
+  organizer_name: string;
+  organizer_email: string;
+}
+
 export type CreateEventBody = z.infer<
   typeof eventValidation.createEventSchema.body
 >;
