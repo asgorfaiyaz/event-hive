@@ -14,9 +14,14 @@ const authenticate: RequestHandler = async (req, _res, next) => {
   if (!token) {
     throw new AppError("Unauthorized", 401);
   }
-
-  const decoded = jwt.verify(token, env.jwt_secret);
-
+  let decoded;
+  try {
+    decoded = jwt.verify(token, env.jwt_secret);
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Invalid or expired token";
+    throw new AppError(message, 401);
+  }
   const payload = authValidation.jwtPayloadSchema.safeParse(decoded);
   if (!payload.success) {
     throw new AppError("Invalid token payload", 401);
