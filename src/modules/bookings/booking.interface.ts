@@ -15,6 +15,28 @@ export interface IBooking {
   updated_at: Date;
 }
 
+export interface IUserBooking {
+  id: number;
+  event: {
+    id: number;
+    title: string;
+    description: string;
+    date: Date;
+    location: string;
+  };
+  tickets_booked: number;
+  total_price: string;
+  status: TBookingStatus;
+  created_at: Date;
+}
+
+export interface IBookingWithEventRow extends IBooking {
+  event_title: string;
+  event_description: string;
+  event_date: Date;
+  event_location: string;
+}
+
 export type CreateBookingBody = z.infer<
   typeof bookingValidation.createBookingSchema.body
 >;
