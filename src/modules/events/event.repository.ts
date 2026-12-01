@@ -82,6 +82,7 @@ const updateEvent = async (payload: UpdateEventBody, id: number) => {
   const query = `
     UPDATE events
     SET 
+      updated_at = NOW(),
       title = COALESCE($1, title),
       description = COALESCE($2, description),
       category = COALESCE($3, category),
@@ -108,6 +109,20 @@ const updateEvent = async (payload: UpdateEventBody, id: number) => {
   return result.rows[0] ?? null;
 };
 
+const decrementEventAvailableSeats = async (id: number, tickets: number) => {
+  const query = `
+    UPDATE events
+    SET available_seats = available_seats - $1
+    WHERE id = $2 AND available_seats >= $1
+    RETURNING available_seats
+  `;
+  const result = await pool.query<{ available_seats: number }>(query, [
+    tickets,
+    id,
+  ]);
+  return result.rows[0] ?? null;
+};
+
 const deleteEvent = async (id: number) => {
   const query = `
     DELETE FROM events
@@ -123,5 +138,6 @@ export const eventRepository = {
   getEvents,
   getEventById,
   updateEvent,
+  decrementEventAvailableSeats,
   deleteEvent,
 };

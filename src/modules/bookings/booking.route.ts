@@ -1,0 +1,18 @@
+import { Router } from "express";
+import authenticate from "../../middlewares/authenticate.js";
+import authorize from "../../middlewares/authorize.js";
+import validateRequest from "../../middlewares/validate-request.js";
+import { bookingController } from "./booking.controller.js";
+import { bookingValidation } from "./booking.validation.js";
+
+const router = Router();
+
+router.post(
+  "/",
+  authenticate,
+  authorize("attendee", "organizer"),
+  validateRequest(bookingValidation.createBookingSchema),
+  bookingController.createBooking,
+);
+
+export default router;
