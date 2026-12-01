@@ -4,6 +4,7 @@ import type {
   GetEventsBody,
   IEvent,
   IEventWithOrganizer,
+  UpdateEventBody,
 } from "./event.interface.js";
 import { eventRepository } from "./event.repository.js";
 
@@ -39,8 +40,34 @@ const getEventById = async (id: number): Promise<IEventWithOrganizer> => {
   };
 };
 
+const updateEvent = async ({
+  payload,
+  eventId,
+  organizerId,
+}: {
+  payload: UpdateEventBody;
+  eventId: number;
+  organizerId: number | undefined;
+}): Promise<IEvent> => {
+  if (Object.keys(payload).length === 0) {
+    throw new AppError("One field is required to update an event", 400);
+  }
+  if (!organizerId) throw new AppError("Unauthorized", 401);
+
+  const event = await eventRepository.getEventById(eventId);
+  if (!event) throw new AppError("Event not found", 404);
+
+  const checkOwnerOfEvent = event.organizer_id === organizerId;
+  if (!checkOwnerOfEvent) throw new AppError("Forbidden", 403);
+
+  const updatedEvent = await eventRepository.updateEvent(payload, eventId);
+  if (!updatedEvent) throw new AppError("Event not found", 404);
+  return updatedEvent;
+};
+
 export const eventService = {
   createEvent,
   getEvents,
   getEventById,
+  updateEvent,
 };

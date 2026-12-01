@@ -3,6 +3,8 @@ import type {
   CreateEventBody,
   GetEventByIdParams,
   GetEventsBody,
+  UpdateEventBody,
+  UpdateEventParams,
 } from "./event.interface.js";
 import sendResponse from "../../utils/send-response.js";
 import { eventService } from "./event.service.js";
@@ -43,8 +45,27 @@ const getEventById: RequestHandler<GetEventByIdParams> = async (req, res) => {
   });
 };
 
+const updateEvent: RequestHandler<
+  UpdateEventParams,
+  {},
+  UpdateEventBody
+> = async (req, res) => {
+  const updatedEvent = await eventService.updateEvent({
+    payload: req.body,
+    eventId: Number(req.params.id),
+    organizerId: req.user?.id,
+  });
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Event updated successfully",
+    data: updatedEvent,
+  });
+};
+
 export const eventController = {
   createEvent,
   getEvents,
   getEventById,
+  updateEvent,
 };

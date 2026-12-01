@@ -24,5 +24,12 @@ router.get(
   validateRequest(eventValidation.getEventByIdSchema),
   eventController.getEventById,
 );
+router.patch(
+  "/:id",
+  authenticate,
+  authorize("organizer"),
+  validateRequest(eventValidation.updateEventSchema),
+  eventController.updateEvent,
+);
 
 export default router;

@@ -4,6 +4,7 @@ import type {
   GetEventsBody,
   IEvent,
   IEventWithOrganizerRow,
+  UpdateEventBody,
 } from "./event.interface.js";
 
 const createEvent = async (payload: CreateEventBody, organizer_id: number) => {
@@ -77,8 +78,39 @@ const getEventById = async (
   return result.rows[0] ?? null;
 };
 
+const updateEvent = async (payload: UpdateEventBody, id: number) => {
+  const query = `
+    UPDATE events
+    SET 
+      title = COALESCE($1, title),
+      description = COALESCE($2, description),
+      category = COALESCE($3, category),
+      date = COALESCE($4, date),
+      location = COALESCE($5, location),
+      total_seats = COALESCE($6, total_seats),
+      available_seats = COALESCE($7, available_seats),
+      price = COALESCE($8, price)
+    WHERE events.id = $9
+    RETURNING *
+  `;
+  const ticketsBooked = null; // later, I'll make it dynamic
+  const result = await pool.query<IEvent>(query, [
+    payload.title,
+    payload.description,
+    payload.category,
+    payload.date,
+    payload.location,
+    payload.total_seats,
+    payload.total_seats !== undefined ? ticketsBooked : null,
+    payload.price,
+    id,
+  ]);
+  return result.rows[0] ?? null;
+};
+
 export const eventRepository = {
   createEvent,
   getEvents,
   getEventById,
+  updateEvent,
 };

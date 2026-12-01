@@ -37,3 +37,9 @@ export type GetEventsBody = z.infer<
 export type GetEventByIdParams = z.infer<
   typeof eventValidation.getEventByIdSchema.params
 >;
+export type UpdateEventParams = z.infer<
+  typeof eventValidation.updateEventSchema.params
+>;
+export type UpdateEventBody = z.infer<
+  typeof eventValidation.updateEventSchema.body
+>;
