@@ -43,3 +43,6 @@ export type UpdateEventParams = z.infer<
 export type UpdateEventBody = z.infer<
   typeof eventValidation.updateEventSchema.body
 >;
+export type DeleteEventParams = z.infer<
+  typeof eventValidation.deleteEventSchema.params
+>;

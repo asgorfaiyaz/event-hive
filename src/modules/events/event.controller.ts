@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import type {
   CreateEventBody,
+  DeleteEventParams,
   GetEventByIdParams,
   GetEventsBody,
   UpdateEventBody,
@@ -63,9 +64,23 @@ const updateEvent: RequestHandler<
   });
 };
 
+const deleteEvent: RequestHandler<DeleteEventParams> = async (req, res) => {
+  await eventService.deleteEvent({
+    eventId: Number(req.params.id),
+    organizerId: req.user?.id,
+  });
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Event deleted successfully",
+    data: null,
+  });
+};
+
 export const eventController = {
   createEvent,
   getEvents,
   getEventById,
   updateEvent,
+  deleteEvent,
 };

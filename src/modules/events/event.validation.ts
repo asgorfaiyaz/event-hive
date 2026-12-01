@@ -34,9 +34,16 @@ const updateEventSchema = {
   }),
 };
 
+const deleteEventSchema = {
+  params: z.object({
+    id: z.string().regex(/^[1-9]\d*$/, "Invalid Id"),
+  }),
+};
+
 export const eventValidation = {
   createEventSchema,
   getEventsSchema,
   getEventByIdSchema,
   updateEventSchema,
+  deleteEventSchema,
 };

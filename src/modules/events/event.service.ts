@@ -65,9 +65,31 @@ const updateEvent = async ({
   return updatedEvent;
 };
 
+const deleteEvent = async ({
+  eventId,
+  organizerId,
+}: {
+  eventId: number;
+  organizerId: number | undefined;
+}): Promise<void> => {
+  if (!organizerId) throw new AppError("Unauthorized", 401);
+
+  const event = await eventRepository.getEventById(eventId);
+  if (!event) throw new AppError("Event not found", 404);
+
+  const checkOwnerOfEvent = event.organizer_id === organizerId;
+  if (!checkOwnerOfEvent) throw new AppError("Forbidden", 403);
+
+  // TODO: reject deletion when the event has confirmed bookings
+
+  const deletedEvent = await eventRepository.deleteEvent(eventId);
+  if (!deletedEvent) throw new AppError("Event not found", 404);
+};
+
 export const eventService = {
   createEvent,
   getEvents,
   getEventById,
   updateEvent,
+  deleteEvent,
 };

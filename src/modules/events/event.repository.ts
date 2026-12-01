@@ -108,9 +108,20 @@ const updateEvent = async (payload: UpdateEventBody, id: number) => {
   return result.rows[0] ?? null;
 };
 
+const deleteEvent = async (id: number) => {
+  const query = `
+    DELETE FROM events
+    WHERE id = $1
+    RETURNING id
+  `;
+  const result = await pool.query<{ id: number }>(query, [id]);
+  return result.rows[0] ?? null;
+};
+
 export const eventRepository = {
   createEvent,
   getEvents,
   getEventById,
   updateEvent,
+  deleteEvent,
 };
