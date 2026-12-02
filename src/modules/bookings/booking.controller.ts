@@ -1,5 +1,8 @@
 import type { RequestHandler } from "express";
-import type { CreateBookingBody } from "./booking.interface.js";
+import type {
+  CancelBookingParams,
+  CreateBookingBody,
+} from "./booking.interface.js";
 import { bookingService } from "./booking.service.js";
 import sendResponse from "../../utils/send-response.js";
 
@@ -27,8 +30,21 @@ const getUserBookings: RequestHandler = async (req, res) => {
     data: bookings,
   });
 };
+const cancelBooking: RequestHandler<CancelBookingParams> = async (req, res) => {
+  const cancelledBooking = await bookingService.cancelBooking({
+    bookingId: Number(req.params.id),
+    userId: req.user?.id,
+  });
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Booking cancelled successfully",
+    data: cancelledBooking,
+  });
+};
 
 export const bookingController = {
   createBooking,
   getUserBookings,
+  cancelBooking,
 };

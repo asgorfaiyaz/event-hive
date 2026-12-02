@@ -40,3 +40,12 @@ export interface IBookingWithEventRow extends IBooking {
 export type CreateBookingBody = z.infer<
   typeof bookingValidation.createBookingSchema.body
 >;
+export type CancelBookingParams = z.infer<
+  typeof bookingValidation.cancelBookingSchema.params
+>;
+
+export interface ICancelBookingRecord {
+  bookingId: number;
+  eventId: number;
+  tickets: number;
+}

@@ -1,5 +1,9 @@
 import pool from "../../config/database.js";
-import type { IBooking, IBookingWithEventRow } from "./booking.interface.js";
+import type {
+  IBooking,
+  IBookingWithEventRow,
+  ICancelBookingRecord,
+} from "./booking.interface.js";
 
 const createBooking = async (payload: {
   event_id: number;
@@ -47,8 +51,63 @@ const getUserBookings = async (userId: number) => {
 
   return result.rows;
 };
+const getBookingById = async (id: number): Promise<IBooking | null> => {
+  const result = await pool.query<IBooking>(
+    `SELECT * FROM bookings WHERE id = $1`,
+    [id],
+  );
+  return result.rows[0] ?? null;
+};
+
+const cancelBooking = async (
+  payload: ICancelBookingRecord,
+): Promise<IBooking | null> => {
+  const client = await pool.connect();
+  // one client for the whole transaction, in other words transaction requires one connection
+  // pool.connect() checks out one dedicated connection from the pool so all your queries in the transaction share the same client. The pool has a finite number of connections (default 10). If you don't give it back, that connection is leaked — eventually every request hangs waiting for a free client.
+  try {
+    await client.query("BEGIN");
+
+    // step 1: return the booked tickets to the event
+    const restoredSeats = await client.query(
+      `UPDATE events
+       SET available_seats = available_seats + $1
+       WHERE id = $2
+       RETURNING available_seats`,
+      [payload.tickets, payload.eventId],
+    );
+    if (!restoredSeats.rows[0]) {
+      await client.query("ROLLBACK");
+      return null;
+    }
+
+    // step 2: cancel only a booking that is still confirmed
+    const result = await client.query<IBooking>(
+      `UPDATE bookings
+       SET status = 'cancelled', updated_at = NOW()
+       WHERE id = $1 AND status = 'confirmed'
+       RETURNING *`,
+      [payload.bookingId],
+    );
+    if (!result.rows[0]) {
+      await client.query("ROLLBACK");
+      return null;
+    }
+
+    await client.query("COMMIT");
+    return result.rows[0] ?? null;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    // release() returns the connection to the pool for reuse. It doesn't close it permanently. Putting it in finally guarantees it runs on success, on the rollback paths, and if a query throws.
+    client.release(); // return the client to the pool
+  }
+};
 
 export const bookingRepository = {
   createBooking,
   getUserBookings,
+  getBookingById,
+  cancelBooking,
 };

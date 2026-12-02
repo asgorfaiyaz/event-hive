@@ -15,5 +15,11 @@ router.post(
   validateRequest(bookingValidation.createBookingSchema),
   bookingController.createBooking,
 );
+router.patch(
+  "/:id/cancel",
+  authenticate,
+  validateRequest(bookingValidation.cancelBookingSchema),
+  bookingController.cancelBooking,
+);
 
 export default router;

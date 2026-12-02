@@ -67,8 +67,47 @@ const getUserBookings = async (
     };
   });
 };
+const cancelBooking = async ({
+  bookingId,
+  userId,
+}: {
+  bookingId: number;
+  userId: number | undefined;
+}): Promise<IBooking> => {
+  if (!userId) throw new AppError("Unauthorized", 401);
+
+  const booking = await bookingRepository.getBookingById(bookingId);
+  if (!booking) throw new AppError("Booking not found", 404);
+
+  const checkOwner = booking.attendee_id === userId;
+  if (!checkOwner) throw new AppError("Forbidden", 403);
+
+  if (booking.status === "cancelled")
+    throw new AppError("Booking is already cancelled", 409);
+
+  const event = await eventRepository.getEventById(booking.event_id);
+  if (!event) throw new AppError("Event not found", 404);
+
+  if (new Date(event.date).getTime() <= Date.now()) {
+    throw new AppError(
+      "A booking cannot be cancelled after the event has started",
+      400,
+    );
+  }
+
+  const cancelledBooking = await bookingRepository.cancelBooking({
+    bookingId,
+    eventId: booking.event_id,
+    tickets: booking.tickets_booked,
+  });
+  if (!cancelledBooking)
+    throw new AppError("Booking is already cancelled", 409);
+
+  return cancelledBooking;
+};
 
 export const bookingService = {
   createBooking,
   getUserBookings,
+  cancelBooking,
 };
