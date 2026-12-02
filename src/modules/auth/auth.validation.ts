@@ -3,9 +3,9 @@ import { USER_ROLES } from "./auth.interface.js";
 
 const signUpSchema = {
   body: z.object({
-    name: z.string().min(3),
+    name: z.string().min(1),
     email: z.email(),
-    password: z.string().min(8),
+    password: z.string().min(1),
     role: z.enum(USER_ROLES).optional().default("attendee"),
   }),
 };
@@ -13,7 +13,7 @@ const signUpSchema = {
 const signInSchema = {
   body: z.object({
     email: z.email(),
-    password: z.string().min(8),
+    password: z.string().min(1),
   }),
 };
 
