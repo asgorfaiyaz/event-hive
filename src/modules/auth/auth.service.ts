@@ -3,6 +3,7 @@ import AppError from "../../utils/app-error.js";
 import type {
   ISignInResponse,
   ISignUpResponse,
+  IUser,
   SignInBody,
   SignUpBody,
   TJwtPayload,
@@ -19,10 +20,23 @@ const signUpUser = async (payload: SignUpBody): Promise<ISignUpResponse> => {
 
   const hashedPassword = await bcrypt.hash(payload.password, 10);
 
-  const newUser = await authRepository.createUser({
-    ...payload,
-    password: hashedPassword,
-  });
+  let newUser: IUser | null;
+  try {
+    newUser = await authRepository.createUser({
+      ...payload,
+      password: hashedPassword,
+    });
+  } catch (error) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "23505"
+    ) {
+      throw new AppError("Email is already registered", 409);
+    }
+    throw error;
+  }
   if (!newUser) throw new AppError("Failed to create user", 500);
 
   const { password: _, ...userWithoutPassword } = newUser;
