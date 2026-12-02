@@ -5,7 +5,7 @@ const createEventSchema = {
     title: z.string().min(1, "Title is required"),
     description: z.string().min(1, "Description is required"),
     category: z.string().min(1, "Category is required"),
-    date: z.iso.datetime(),
+    date: z.iso.datetime({ offset: true }),
     location: z.string().min(1, "Location is required"),
     total_seats: z
       .number()

@@ -49,9 +49,6 @@ const updateEvent = async ({
   eventId: number;
   organizerId: number | undefined;
 }): Promise<IEvent> => {
-  if (Object.keys(payload).length === 0) {
-    throw new AppError("One field is required to update an event", 400);
-  }
   if (!organizerId) throw new AppError("Unauthorized", 401);
 
   const event = await eventRepository.getEventById(eventId);
@@ -59,6 +56,10 @@ const updateEvent = async ({
 
   const checkOwnerOfEvent = event.organizer_id === organizerId;
   if (!checkOwnerOfEvent) throw new AppError("Forbidden", 403);
+
+  if (Object.keys(payload).length === 0) {
+    throw new AppError("One field is required to update an event", 400);
+  }
 
   let newAvailableSeats: number | null = null;
   if (payload.total_seats !== undefined) {
