@@ -20,7 +20,6 @@ export interface IUserBooking {
   event: {
     id: number;
     title: string;
-    description: string;
     date: Date;
     location: string;
   };
@@ -32,7 +31,6 @@ export interface IUserBooking {
 
 export interface IBookingWithEventRow extends IBooking {
   event_title: string;
-  event_description: string;
   event_date: Date;
   event_location: string;
 }

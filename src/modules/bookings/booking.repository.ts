@@ -64,7 +64,6 @@ const getUserBookings = async (userId: number) => {
     SELECT 
     bookings.*,
     events.title as event_title,
-    events.description as event_description,
     events.date as event_date,
     events.location as event_location
     FROM bookings

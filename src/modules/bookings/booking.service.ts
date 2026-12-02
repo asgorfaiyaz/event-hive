@@ -50,7 +50,6 @@ const getUserBookings = async (
       event: {
         id: booking.event_id,
         title: booking.event_title,
-        description: booking.event_description,
         date: booking.event_date,
         location: booking.event_location,
       },
