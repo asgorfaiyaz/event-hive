@@ -96,7 +96,10 @@ const deleteEvent = async ({
   const checkOwnerOfEvent = event.organizer_id === organizerId;
   if (!checkOwnerOfEvent) throw new AppError("Forbidden", 403);
 
-  // TODO: reject deletion when the event has confirmed bookings
+  const hasBookings = await eventRepository.hasConfirmedBookings(eventId);
+  if (hasBookings) {
+    throw new AppError("Cannot delete an event with confirmed bookings", 400);
+  }
 
   const deletedEvent = await eventRepository.deleteEvent(eventId);
   if (!deletedEvent) throw new AppError("Event not found", 404);

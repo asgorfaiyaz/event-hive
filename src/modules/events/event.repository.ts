@@ -90,6 +90,18 @@ const getSoldSeats = async (eventId: number): Promise<number> => {
   return Number(result.rows[0]?.sold_seats ?? 0);
 };
 
+const hasConfirmedBookings = async (eventId: number): Promise<boolean> => {
+  const result = await pool.query<{ booking_count: string }>(
+    `
+    SELECT COUNT(*) AS booking_count
+    FROM bookings
+    WHERE event_id = $1 AND status = 'confirmed';
+    `,
+    [eventId],
+  );
+  return Number(result.rows[0]?.booking_count ?? 0) > 0;
+};
+
 const updateEvent = async (
   payload: UpdateEventBody,
   id: number,
@@ -140,6 +152,7 @@ export const eventRepository = {
   getEvents,
   getEventById,
   getSoldSeats,
+  hasConfirmedBookings,
   updateEvent,
   deleteEvent,
 };
