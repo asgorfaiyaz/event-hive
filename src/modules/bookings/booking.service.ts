@@ -27,12 +27,6 @@ const createBooking = async ({
     throw new AppError("Event has already passed", 400);
   }
 
-  const updatedSeats = await eventRepository.decrementEventAvailableSeats(
-    payload.event_id,
-    payload.tickets_booked,
-  );
-  if (!updatedSeats) throw new AppError("Sold Out / Insufficient seats", 400);
-
   const total_price = (event.price * payload.tickets_booked).toFixed(2);
 
   const newBooking = await bookingRepository.createBooking({
@@ -41,7 +35,7 @@ const createBooking = async ({
     tickets_booked: payload.tickets_booked,
     total_price,
   });
-  if (!newBooking) throw new AppError("Booking failed", 500);
+  if (!newBooking) throw new AppError("Sold Out / Insufficient seats", 400);
   return newBooking;
 };
 

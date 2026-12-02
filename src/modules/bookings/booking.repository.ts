@@ -10,27 +10,54 @@ const createBooking = async (payload: {
   attendee_id: number;
   tickets_booked: number;
   total_price: string;
-}) => {
-  const query = `
-    INSERT INTO bookings (
-      event_id,
-      attendee_id,
-      tickets_booked,
-      total_price,
-      status
-    )
-    VALUES ($1, $2, $3, $4, 'confirmed')
-    RETURNING *
-  `;
+}): Promise<IBooking | null> => {
+  const client = await pool.connect();
 
-  const result = await pool.query<IBooking>(query, [
-    payload.event_id,
-    payload.attendee_id,
-    payload.tickets_booked,
-    payload.total_price,
-  ]);
+  try {
+    await client.query("BEGIN");
 
-  return result.rows[0] ?? null;
+    const updatedEvent = await client.query(
+      `UPDATE events
+       SET updated_at = NOW(), available_seats = available_seats - $1
+       WHERE id = $2 AND available_seats >= $1
+       RETURNING available_seats`,
+      [payload.tickets_booked, payload.event_id],
+    );
+    if (!updatedEvent.rows[0]) {
+      await client.query("ROLLBACK");
+      return null;
+    }
+
+    const result = await client.query<IBooking>(
+      `INSERT INTO bookings (
+         event_id,
+         attendee_id,
+         tickets_booked,
+         total_price,
+         status
+       )
+       VALUES ($1, $2, $3, $4, 'confirmed')
+       RETURNING *`,
+      [
+        payload.event_id,
+        payload.attendee_id,
+        payload.tickets_booked,
+        payload.total_price,
+      ],
+    );
+    if (!result.rows[0]) {
+      await client.query("ROLLBACK");
+      return null;
+    }
+
+    await client.query("COMMIT");
+    return result.rows[0] ?? null;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 };
 const getUserBookings = async (userId: number) => {
   const query = `
