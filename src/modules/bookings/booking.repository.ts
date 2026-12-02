@@ -71,7 +71,7 @@ const cancelBooking = async (
     // step 1: return the booked tickets to the event
     const restoredSeats = await client.query(
       `UPDATE events
-       SET available_seats = available_seats + $1
+       SET updated_at = NOW(), available_seats = available_seats + $1
        WHERE id = $2
        RETURNING available_seats`,
       [payload.tickets, payload.eventId],

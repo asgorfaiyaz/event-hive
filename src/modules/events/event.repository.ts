@@ -112,7 +112,7 @@ const updateEvent = async (payload: UpdateEventBody, id: number) => {
 const decrementEventAvailableSeats = async (id: number, tickets: number) => {
   const query = `
     UPDATE events
-    SET available_seats = available_seats - $1
+    SET updated_at = NOW(), available_seats = available_seats - $1
     WHERE id = $2 AND available_seats >= $1
     RETURNING available_seats
   `;
