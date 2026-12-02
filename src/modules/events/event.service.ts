@@ -60,7 +60,23 @@ const updateEvent = async ({
   const checkOwnerOfEvent = event.organizer_id === organizerId;
   if (!checkOwnerOfEvent) throw new AppError("Forbidden", 403);
 
-  const updatedEvent = await eventRepository.updateEvent(payload, eventId);
+  let newAvailableSeats: number | null = null;
+  if (payload.total_seats !== undefined) {
+    const sold = await eventRepository.getSoldSeats(eventId);
+    newAvailableSeats = payload.total_seats - sold;
+    if (newAvailableSeats < 0) {
+      throw new AppError(
+        "Total seats cannot be less than tickets already sold",
+        400,
+      );
+    }
+  }
+
+  const updatedEvent = await eventRepository.updateEvent(
+    payload,
+    eventId,
+    newAvailableSeats,
+  );
   if (!updatedEvent) throw new AppError("Event not found", 404);
   return updatedEvent;
 };

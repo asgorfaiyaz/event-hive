@@ -78,7 +78,23 @@ const getEventById = async (
   return result.rows[0] ?? null;
 };
 
-const updateEvent = async (payload: UpdateEventBody, id: number) => {
+const getSoldSeats = async (eventId: number): Promise<number> => {
+  const result = await pool.query<{ sold_seats: string }>(
+    `
+    SELECT COALESCE(SUM(tickets_booked), 0) AS sold_seats
+    FROM bookings
+    WHERE event_id = $1 AND status = 'confirmed';
+    `,
+    [eventId],
+  );
+  return Number(result.rows[0]?.sold_seats ?? 0);
+};
+
+const updateEvent = async (
+  payload: UpdateEventBody,
+  id: number,
+  availableSeats: number | null,
+) => {
   const query = `
     UPDATE events
     SET 
@@ -94,7 +110,7 @@ const updateEvent = async (payload: UpdateEventBody, id: number) => {
     WHERE events.id = $9
     RETURNING *
   `;
-  const ticketsBooked = null; // later, I'll make it dynamic
+
   const result = await pool.query<IEvent>(query, [
     payload.title,
     payload.description,
@@ -102,7 +118,7 @@ const updateEvent = async (payload: UpdateEventBody, id: number) => {
     payload.date,
     payload.location,
     payload.total_seats,
-    payload.total_seats !== undefined ? ticketsBooked : null,
+    availableSeats,
     payload.price,
     id,
   ]);
@@ -137,6 +153,7 @@ export const eventRepository = {
   createEvent,
   getEvents,
   getEventById,
+  getSoldSeats,
   updateEvent,
   decrementEventAvailableSeats,
   deleteEvent,
